@@ -243,7 +243,14 @@ export function useExchangeTickers(cgId?: string) {
       })
       const seen = new Set<string>()
       return res.tickers.filter((t) => {
-        if (!t.trade_url || t.is_stale || t.is_anomaly || seen.has(t.market.identifier)) return false
+        if (
+          !t.trade_url ||
+          !t.trade_url.startsWith('https://') ||
+          t.is_stale ||
+          t.is_anomaly ||
+          seen.has(t.market.identifier)
+        )
+          return false
         seen.add(t.market.identifier)
         return true
       })

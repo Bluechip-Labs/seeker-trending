@@ -74,13 +74,7 @@ export function MarketFeatureCoin({ id, mint, symbol }: { id?: string; mint?: st
   function openSwap(side: 'buy' | 'sell') {
     if (!detail?.mint) return
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
-    const params = new URLSearchParams({
-      decimals: String(detail.decimals ?? 0),
-      mint: detail.mint,
-      side,
-      symbol: detail.symbol,
-    })
-    if (detail.image) params.set('image', detail.image)
+    const params = new URLSearchParams({ mint: detail.mint, side })
     router.push(`/swap?${params.toString()}` as never)
   }
 

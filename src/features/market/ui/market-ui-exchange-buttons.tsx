@@ -33,6 +33,16 @@ function pairLabel(ticker: CgTicker, symbol: string, cgId?: string, mint?: strin
   return `${short(name(ticker.base, ticker.coin_id))}/${short(name(ticker.target, ticker.target_coin_id))}`
 }
 
+/** Only open plain https links from the ticker feed (no intents, custom schemes or http). */
+function isSafeTradeUrl(url: string | null): url is string {
+  if (!url) return false
+  try {
+    return new URL(url).protocol === 'https:'
+  } catch {
+    return false
+  }
+}
+
 const TRUST_COLOR: Record<string, string> = { green: '#10B981', red: '#F43F5E', yellow: '#F59E0B' }
 
 function ExchangeButton({
@@ -53,7 +63,7 @@ function ExchangeButton({
       className="w-[48.5%] gap-1.5 rounded-2xl border border-neutral-200 bg-white p-3 active:scale-95 active:bg-neutral-100 dark:border-neutral-800 dark:bg-neutral-950 dark:active:bg-neutral-900"
       onPress={() => {
         void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
-        if (ticker.trade_url) void Linking.openURL(ticker.trade_url)
+        if (isSafeTradeUrl(ticker.trade_url)) void Linking.openURL(ticker.trade_url)
       }}
     >
       <View className="flex-row items-center gap-2">

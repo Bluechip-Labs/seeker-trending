@@ -20,24 +20,23 @@ export interface Env {
   JUPITER_API_KEY?: string
   /** Mainnet RPC to forward to (e.g. a Helius URL with key). Defaults to PublicNode (keyless); api.mainnet-beta blocks Cloudflare. */
   SOLANA_RPC_URL?: string
+  /** Cloudflare rate-limit binding (wrangler.toml [[ratelimits]]). Optional so local dev works without it. */
+  RATE_LIMITER?: { limit(options: { key: string }): Promise<{ success: boolean }> }
 }
 
+// Only the cheap, read-only methods the app actually uses. The wallet broadcasts transactions itself.
 const RPC_METHODS = new Set([
   'getAccountInfo',
   'getBalance',
-  'getBlockHeight',
   'getFeeForMessage',
   'getLatestBlockhash',
   'getMultipleAccounts',
-  'getProgramAccounts',
   'getSignatureStatuses',
   'getSignaturesForAddress',
   'getSlot',
   'getTokenAccountBalance',
   'getTokenAccountsByOwner',
-  'getTransaction',
   'isBlockhashValid',
-  'sendTransaction',
   'simulateTransaction',
 ])
 
@@ -52,7 +51,7 @@ async function proxyRpc(request: Request, env: Env) {
     return json({ error: 'Invalid JSON' }, 400)
   }
   const calls = Array.isArray(parsed) ? parsed : [parsed]
-  if (!calls.length || calls.length > 20) return json({ error: 'Bad batch size' }, 400)
+  if (!calls.length || calls.length > 10) return json({ error: 'Bad batch size' }, 400)
   for (const c of calls) {
     const method = (c as { method?: unknown })?.method
     if (typeof method !== 'string' || !RPC_METHODS.has(method)) {
@@ -84,6 +83,70 @@ const CG_ALLOWED: RegExp[] = [
   /^onchain\/networks\/solana\/pools\/[1-9A-HJ-NP-Za-km-z]{32,44}\/ohlcv\/(minute|hour|day)$/,
 ]
 
+// Query parameters the app sends to CoinGecko. Anything else is dropped so random params can't bust the cache.
+const CG_PARAMS = new Set([
+  'aggregate',
+  'before_timestamp',
+  'category',
+  'community_data',
+  'currency',
+  'days',
+  'depth',
+  'developer_data',
+  'duration',
+  'include',
+  'include_exchange_logo',
+  'limit',
+  'localization',
+  'market_data',
+  'order',
+  'page',
+  'per_page',
+  'price_change_percentage',
+  'sparkline',
+  'tickers',
+  'token',
+  'vs_currency',
+])
+const CG_NUMERIC_CAPS: Record<string, number> = { days: 30, limit: 1000, page: 10, per_page: 250 }
+
+function normalizeCgParams(search: string): string {
+  const out = new URLSearchParams()
+  const entries = [...new URLSearchParams(search)]
+    .filter(([k]) => CG_PARAMS.has(k))
+    .sort(([a], [b]) => a.localeCompare(b))
+  for (const [k, raw] of entries) {
+    if (raw.length > 200) continue
+    const cap = CG_NUMERIC_CAPS[k]
+    if (cap !== undefined) {
+      const n = Number(raw)
+      if (!Number.isFinite(n) || n < 0) continue
+      out.set(k, String(Math.min(Math.floor(n), cap)))
+    } else {
+      out.set(k, raw)
+    }
+  }
+  const qs = out.toString()
+  return qs ? `?${qs}` : ''
+}
+
+// Best-effort per-IP limiter for a single isolate (Cloudflare reuses isolates for nearby traffic).
+const RATE_LIMIT = 120
+const RATE_WINDOW_MS = 60_000
+const hits = new Map<string, { count: number; resetAt: number }>()
+
+function allowInIsolate(ip: string): boolean {
+  const now = Date.now()
+  const entry = hits.get(ip)
+  if (!entry || entry.resetAt <= now) {
+    if (hits.size > 5000) hits.clear()
+    hits.set(ip, { count: 1, resetAt: now + RATE_WINDOW_MS })
+    return true
+  }
+  entry.count++
+  return entry.count <= RATE_LIMIT
+}
+
 function json(body: unknown, status = 200, extra: Record<string, string> = {}) {
   return new Response(JSON.stringify(body), {
     headers: { 'content-type': 'application/json; charset=utf-8', ...extra },
@@ -101,11 +164,13 @@ async function proxyCoinGecko(request: Request, env: Env, ctx: ExecutionContext,
 
   const isPro = (env.COINGECKO_PLAN ?? 'pro').toLowerCase() === 'pro'
   const base = isPro ? 'https://pro-api.coingecko.com/api/v3' : 'https://api.coingecko.com/api/v3'
-  const upstreamUrl = `${base}/${path}${search}`
+  const query = normalizeCgParams(search)
+  const upstreamUrl = `${base}/${path}${query}`
 
-  // Cache by the public URL (never includes the key).
+  // Cache by the normalized public URL (never includes the key).
   const cache = caches.default
-  const cacheKey = new Request(new URL(request.url).toString(), { method: 'GET' })
+  const publicUrl = new URL(request.url)
+  const cacheKey = new Request(`${publicUrl.origin}/api/cg/${path}${query}`, { method: 'GET' })
   const cached = await cache.match(cacheKey)
   if (cached) return cached
 
@@ -157,6 +222,12 @@ export default {
     try {
       if (pathname === '/health') return json({ ok: true })
 
+      // Per-client rate limit: in-isolate counter plus the Cloudflare rate-limiting binding when available.
+      const ip = request.headers.get('cf-connecting-ip') ?? 'unknown'
+      let allowed = allowInIsolate(ip)
+      if (allowed && env.RATE_LIMITER) allowed = (await env.RATE_LIMITER.limit({ key: ip })).success
+      if (!allowed) return json({ error: 'Too many requests' }, 429, { 'retry-after': '60' })
+
       if (pathname.startsWith('/api/cg/')) {
         if (request.method !== 'GET') return json({ error: 'Method not allowed' }, 405)
         return await proxyCoinGecko(request, env, ctx, pathname.slice('/api/cg/'.length), search)
@@ -168,7 +239,9 @@ export default {
 
       return json({ error: 'Not found' }, 404)
     } catch (error) {
-      return json({ error: error instanceof Error ? error.message : 'Upstream error' }, 502)
+      // Log details server-side only; never echo upstream errors (they could contain upstream URLs).
+      console.error('proxy error', pathname, error instanceof Error ? error.name : 'unknown')
+      return json({ error: 'Upstream error' }, 502)
     }
   },
 }

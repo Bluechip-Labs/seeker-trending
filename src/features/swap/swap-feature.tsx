@@ -310,6 +310,10 @@ export function SwapFeature(props: {
         </View>
       ) : null}
 
+      <Text className="text-center text-xs text-neutral-500" selectable>
+        {symbol} token address: {mint}
+      </Text>
+
       <Text className="text-center text-xs text-neutral-500">
         Routes by Jupiter. Quotes refresh every 15s. Trading memecoins is risky.
       </Text>
