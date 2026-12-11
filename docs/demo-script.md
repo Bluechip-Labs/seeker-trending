@@ -10,7 +10,7 @@ Mobile Wallet Adapter wallet. Read the **VO** lines aloud, or add them as captio
 1. Start the emulator: Android Studio → Device Manager → **Medium Phone API 37** → ▶.
 2. Reset the app so the wallet connect flow shows from scratch (PowerShell):
    ```powershell
-   & "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" shell pm clear com.anonymous.seeker_trending
+   & "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" shell pm clear com.bluechiplabs.solseeker
    ```
 3. Open SolSeeker once, wait for the list to load, then close it. This warms the proxy cache.
 4. Make sure **Fake Wallet** is still installed (it is, unless the emulator was wiped).

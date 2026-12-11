@@ -150,7 +150,8 @@ function allowInIsolate(ip: string): boolean {
   return entry.count <= RATE_LIMIT
 }
 
-const ANDROID_PACKAGE = 'com.anonymous.seeker_trending'
+// The current app ID first. The old ID stays so v1.0.4 and earlier installs still verify.
+const ANDROID_PACKAGES = ['com.bluechiplabs.solseeker', 'com.anonymous.seeker_trending']
 // SHA-256 fingerprint(s) of the private release signing key, from ANDROID_CERT_SHA256 (comma separated).
 // No default: without it the route returns 404, so no app identity is vouched for by accident.
 function assetLinks(env: Env) {
@@ -159,12 +160,10 @@ function assetLinks(env: Env) {
     .map((f) => f.trim())
     .filter((f) => /^([0-9A-F]{2}:){31}[0-9A-F]{2}$/.test(f))
   if (fingerprints.length === 0) return null
-  return [
-    {
-      relation: ['delegate_permission/common.handle_all_urls'],
-      target: { namespace: 'android_app', package_name: ANDROID_PACKAGE, sha256_cert_fingerprints: fingerprints },
-    },
-  ]
+  return ANDROID_PACKAGES.map((packageName) => ({
+    relation: ['delegate_permission/common.handle_all_urls'],
+    target: { namespace: 'android_app', package_name: packageName, sha256_cert_fingerprints: fingerprints },
+  }))
 }
 
 function json(body: unknown, status = 200, extra: Record<string, string> = {}) {

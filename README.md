@@ -10,7 +10,7 @@ in-app **Jupiter swap** that you approve in your own wallet through Mobile Walle
 
 ## Download
 
-📦 **APK:** [download solseeker-v1.0.4.apk](https://github.com/Bluechip-Labs/seeker-trending/releases/download/v1.0.4/solseeker-v1.0.4.apk) (or see the [latest release](https://github.com/Bluechip-Labs/seeker-trending/releases/latest)).
+📦 **APK:** [download solseeker-v1.0.5.apk](https://github.com/Bluechip-Labs/seeker-trending/releases/download/v1.0.5/solseeker-v1.0.5.apk) (or see the [latest release](https://github.com/Bluechip-Labs/seeker-trending/releases/latest)).
 
 ## Screenshots
 
