@@ -1,6 +1,8 @@
 import * as Haptics from 'expo-haptics'
 import { useState } from 'react'
-import { ActivityIndicator, Image, Linking, Pressable, Text, View } from 'react-native'
+import { ActivityIndicator, Image, Linking, Text, View } from 'react-native'
+
+import { Pressable } from '@/features/core/ui/press-feedback'
 
 import { type CgTicker, SOL_MINT, USDC_MINT, USDT_MINT } from '../data-access/types'
 import { formatPrice, formatUsdCompact } from '../util/format'

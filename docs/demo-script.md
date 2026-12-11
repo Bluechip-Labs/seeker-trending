@@ -69,7 +69,7 @@ ranked by volume. One tap takes you straight to that exchange's trading page for
 1. Open a coin and tap **Buy**.
 2. Tap the **0.1 SOL** preset. Let the quote load, and point at **Route** and **Minimum received**.
 3. Tap **Connect wallet**. Fake Wallet opens; tap **Authorize**.
-4. Back in the app, the button reads **Not enough SOL** (the test wallet is empty).
+4. Back in the app, the button reads **Add SOL to swap** (the test wallet is empty).
 5. Tap **Test sign this swap**. Fake Wallet shows the transaction; tap **Sign**.
 6. Hold on the **"Signed by your wallet ✍️"** panel so the signature and simulation result are readable.
 

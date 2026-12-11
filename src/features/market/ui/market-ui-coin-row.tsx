@@ -1,4 +1,6 @@
-import { Pressable, Text, View } from 'react-native'
+import { Text, View } from 'react-native'
+
+import { Pressable } from '@/features/core/ui/press-feedback'
 
 import type { HotCoin } from '../data-access/types'
 import { formatPct, formatPrice, formatUsdCompact, pctClass, timeAgo } from '../util/format'

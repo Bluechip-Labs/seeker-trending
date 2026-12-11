@@ -1,4 +1,6 @@
-import { Linking, Pressable, Text } from 'react-native'
+import { Linking, Text } from 'react-native'
+
+import { Pressable } from '@/features/core/ui/press-feedback'
 
 const COINGECKO_URL = 'https://www.coingecko.com/en/api?utm_source=seeker-trending&utm_medium=referral'
 

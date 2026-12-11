@@ -2,8 +2,14 @@ name = "seeker-trending-api"
 main = "src/index.ts"
 compatibility_date = "2026-11-01"
 
+# Static files (app icon shown by wallets during Mobile Wallet Adapter authorization).
+[assets]
+directory = "./public"
+
 [vars]
 COINGECKO_PLAN = "pro"
+# SHA-256 of the release signing key (public info: it is embedded in every APK). Served in assetlinks.json.
+ANDROID_CERT_SHA256 = "05:0E:46:4B:94:AE:FB:FA:9E:7E:14:85:14:6C:F2:0D:1F:66:F9:CD:CE:67:81:C9:9D:00:0E:C9:5E:86:A4:21"
 # JUPITER_BASE_URL = "https://api.jup.ag/swap/v1"   # use with a JUPITER_API_KEY secret
 
 # Per-IP rate limit: 120 requests per 60s across all proxy routes.

@@ -17,7 +17,7 @@ export default function Swap() {
     return (
       <View className="flex-1 items-center justify-center gap-2 bg-white px-8 dark:bg-black">
         <Text className="text-center text-base font-semibold text-neutral-800 dark:text-neutral-200">
-          Can't swap this token
+          {"Can't swap this token"}
         </Text>
         <Text className="text-center text-neutral-500">
           {validMint

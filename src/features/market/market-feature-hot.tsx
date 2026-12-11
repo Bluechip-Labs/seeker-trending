@@ -1,7 +1,9 @@
 import * as Haptics from 'expo-haptics'
 import { useRouter } from 'expo-router'
 import { useState } from 'react'
-import { ActivityIndicator, FlatList, Pressable, RefreshControl, Text, View } from 'react-native'
+import { ActivityIndicator, FlatList, RefreshControl, Text, View } from 'react-native'
+
+import { Pressable } from '@/features/core/ui/press-feedback'
 
 import { formatError } from '@/features/wallet/util/format-error'
 

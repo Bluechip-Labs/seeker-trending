@@ -7,6 +7,7 @@
  *   POST /api/jup/swap              -> Jupiter swap transaction builder
  *   POST /api/rpc                   -> Solana mainnet JSON-RPC (allowlisted methods)
  *   GET  /health
+ *   GET  /.well-known/assetlinks.json -> Digital Asset Links, so wallets can verify the app's https identity
  */
 
 export interface Env {
@@ -21,6 +22,8 @@ export interface Env {
   /** Mainnet RPC to forward to (e.g. a Helius URL with key). Defaults to PublicNode (keyless); api.mainnet-beta blocks Cloudflare. */
   SOLANA_RPC_URL?: string
   /** Cloudflare rate-limit binding (wrangler.toml [[ratelimits]]). Optional so local dev works without it. */
+  /** SHA-256 signing-cert fingerprint(s) of the APK, comma-separated. Defaults to the release APK's key. */
+  ANDROID_CERT_SHA256?: string
   RATE_LIMITER?: { limit(options: { key: string }): Promise<{ success: boolean }> }
 }
 
@@ -147,6 +150,23 @@ function allowInIsolate(ip: string): boolean {
   return entry.count <= RATE_LIMIT
 }
 
+const ANDROID_PACKAGE = 'com.anonymous.seeker_trending'
+// SHA-256 fingerprint(s) of the private release signing key, from ANDROID_CERT_SHA256 (comma separated).
+// No default: without it the route returns 404, so no app identity is vouched for by accident.
+function assetLinks(env: Env) {
+  const fingerprints = (env.ANDROID_CERT_SHA256 ?? '')
+    .split(',')
+    .map((f) => f.trim())
+    .filter((f) => /^([0-9A-F]{2}:){31}[0-9A-F]{2}$/.test(f))
+  if (fingerprints.length === 0) return null
+  return [
+    {
+      relation: ['delegate_permission/common.handle_all_urls'],
+      target: { namespace: 'android_app', package_name: ANDROID_PACKAGE, sha256_cert_fingerprints: fingerprints },
+    },
+  ]
+}
+
 function json(body: unknown, status = 200, extra: Record<string, string> = {}) {
   return new Response(JSON.stringify(body), {
     headers: { 'content-type': 'application/json; charset=utf-8', ...extra },
@@ -221,6 +241,14 @@ export default {
 
     try {
       if (pathname === '/health') return json({ ok: true })
+      if (pathname === '/.well-known/assetlinks.json') {
+        // Verifiers (e.g. MWA wallets) require the exact content type "application/json", without a charset.
+        const links = assetLinks(env)
+        if (!links) return json({ error: 'Not found' }, 404)
+        return new Response(JSON.stringify(links), {
+          headers: { 'cache-control': 'public, max-age=3600', 'content-type': 'application/json' },
+        })
+      }
 
       // Per-client rate limit: in-isolate counter plus the Cloudflare rate-limiting binding when available.
       const ip = request.headers.get('cf-connecting-ip') ?? 'unknown'

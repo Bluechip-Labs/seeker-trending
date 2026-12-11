@@ -10,7 +10,7 @@ in-app **Jupiter swap** that you approve in your own wallet through Mobile Walle
 
 ## Download
 
-📦 **APK:** [download seeker-trending-v1.0.1.apk](https://github.com/Bluechip-Labs/seeker-trending/releases/download/v1.0.1/seeker-trending-v1.0.1.apk) (or see the [latest release](https://github.com/Bluechip-Labs/seeker-trending/releases/latest)).
+📦 **APK:** [download seeker-trending-v1.0.2.apk](https://github.com/Bluechip-Labs/seeker-trending/releases/download/v1.0.2/seeker-trending-v1.0.2.apk) (or see the [latest release](https://github.com/Bluechip-Labs/seeker-trending/releases/latest)).
 
 ## Screenshots
 
@@ -105,6 +105,12 @@ To test the wallet flow on an emulator, install **Fake Wallet** (`fakewallet-v1-
 npx expo prebuild -p android
 cd android && ./gradlew assembleRelease   # android/app/build/outputs/apk/release/app-release.apk
 ```
+
+Release builds are signed with a private upload key when `SEEKER_UPLOAD_STORE_FILE`, `SEEKER_UPLOAD_KEY_ALIAS`,
+`SEEKER_UPLOAD_STORE_PASSWORD` and `SEEKER_UPLOAD_KEY_PASSWORD` are set in `~/.gradle/gradle.properties`
+(see [`plugins/with-release-signing.js`](plugins/with-release-signing.js)); otherwise they fall back to the template
+debug key. The key's SHA-256 goes in `ANDROID_CERT_SHA256` in `server/wrangler.toml`, which the proxy serves at
+`/.well-known/assetlinks.json` so wallets can verify the app's identity.
 
 ## Project layout
 

@@ -3,7 +3,9 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useMobileWallet } from '@wallet-ui/react-native-kit'
 import * as Haptics from 'expo-haptics'
 import { useState } from 'react'
-import { ActivityIndicator, Linking, Pressable, ScrollView, Text, TextInput, View } from 'react-native'
+import { ActivityIndicator, Linking, ScrollView, Text, TextInput, View } from 'react-native'
+
+import { Pressable } from '@/features/core/ui/press-feedback'
 
 import { useAppCluster } from '@/features/cluster/data-access/cluster-provider'
 import { SOL_MINT } from '@/features/market/data-access/types'
@@ -26,6 +28,19 @@ const SOL_DECIMALS = 9
 const SOL_FEE_RESERVE = 10_000_000n // keep 0.01 SOL for fees / rent
 const BUY_PRESETS = ['0.05', '0.1', '0.5', '1']
 const SELL_PRESETS = [25, 50, 100]
+
+// Simulation stops at these when the signing wallet simply has no SOL yet; the signature itself checked out.
+const UNFUNDED_ERRORS = /InvalidAccountForFee|AccountNotFound|InsufficientFundsForFee/
+
+function describeTestSign(simError: string | null | undefined, unitsConsumed: string | undefined) {
+  if (!simError) {
+    return `✓ Simulated on Solana mainnet: the swap would succeed${unitsConsumed ? ` (${unitsConsumed} compute units)` : ''}. Nothing was sent.`
+  }
+  if (UNFUNDED_ERRORS.test(simError)) {
+    return '✓ Signature verified on Solana mainnet. Nothing was sent: add SOL to this wallet to make the swap for real.'
+  }
+  return `Simulated on mainnet: the swap would not go through right now (${simError.slice(0, 80)}). Nothing was sent.`
+}
 
 export function SwapFeature(props: {
   decimals: number
@@ -104,7 +119,7 @@ export function SwapFeature(props: {
     cta = 'Connect wallet'
     ctaDisabled = false
   } else if (insufficient) {
-    cta = `Not enough ${inSymbol}`
+    cta = `Add ${inSymbol} to swap`
     ctaDisabled = true
   } else if (swap.isPending) {
     cta = 'Approve in your wallet…'
@@ -275,9 +290,7 @@ export function SwapFeature(props: {
             Signature {ellipsify(testSign.data.signature, 8)}
           </Text>
           <Text className="text-xs text-neutral-600 dark:text-neutral-300">
-            {testSign.data.simError
-              ? `Simulation: would fail (${testSign.data.simError.slice(0, 120)}). Fund the wallet to swap for real.`
-              : `Simulation: success${testSign.data.unitsConsumed ? ` · ${testSign.data.unitsConsumed} CU` : ''}`}
+            {describeTestSign(testSign.data.simError, testSign.data.unitsConsumed)}
           </Text>
         </View>
       ) : null}

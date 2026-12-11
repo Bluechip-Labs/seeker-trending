@@ -10,7 +10,14 @@ import { ClusterProvider, useAppCluster } from '@/features/cluster/data-access/c
 import { createClusterProps } from '@/features/cluster/data-access/create-cluster-props'
 import { ShellUiThemeStatusBar } from '@/features/shell/ui/shell-ui-theme-status-bar'
 
-const identity: AppIdentity = { name: 'Seeker Trending', uri: 'seeker-trending://seeker-trending' }
+import { API_URL } from '@/features/market/data-access/api'
+
+// An https identity lets wallets verify the app: the proxy serves /.well-known/assetlinks.json for this APK's
+// package and signing key. Falls back to the deployed proxy when API_URL is a local dev address.
+const IDENTITY_URI = API_URL.startsWith('https://')
+  ? API_URL
+  : 'https://seeker-trending-api.bluechiplabs2026.workers.dev'
+const identity: AppIdentity = { icon: 'icon.png', name: 'Seeker Trending', uri: IDENTITY_URI }
 const queryClient = new QueryClient()
 const clusterConfig = createClusterProps()
 

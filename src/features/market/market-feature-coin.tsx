@@ -2,16 +2,9 @@ import Ionicons from '@expo/vector-icons/Ionicons'
 import * as Haptics from 'expo-haptics'
 import { useNavigation, useRouter } from 'expo-router'
 import { useEffect, useState } from 'react'
-import {
-  ActivityIndicator,
-  Pressable,
-  RefreshControl,
-  ScrollView,
-  Share,
-  Text,
-  useWindowDimensions,
-  View,
-} from 'react-native'
+import { ActivityIndicator, RefreshControl, ScrollView, Share, Text, useWindowDimensions, View } from 'react-native'
+
+import { Pressable } from '@/features/core/ui/press-feedback'
 
 import { formatError } from '@/features/wallet/util/format-error'
 import { ellipsify } from '@/features/wallet/util/ellipsify'
