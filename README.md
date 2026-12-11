@@ -6,7 +6,8 @@ SolSeeker is a native Android app for the Solana Seeker. It shows the hottest So
 on-chain trending data. Every coin page gives you a **hot button for each exchange the coin trades on**, plus an
 in-app **Jupiter swap** that you approve in your own wallet through Mobile Wallet Adapter.
 
-> Built for the Long Tail hackathon: _Seeker Mobile Apps with CoinGecko Data_ track.
+> Built for the Long Tail hackathon: _Seeker Mobile Apps with CoinGecko Data_ track. A new project, built from scratch
+> during the hackathon (first commit 2026-12-10), starting from the official `expo-kit-wallet` template.
 
 ## Download
 
@@ -18,9 +19,21 @@ https://github.com/user-attachments/assets/baa0c8ef-198c-4612-ab7f-5970a64142ab
 
 ## Screenshots
 
-| Trending                                              | Coin + hot buttons                                            | Swap                                              | Wallet signs (MWA)                                  |
-| ----------------------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------- | --------------------------------------------------- |
-| <img src="docs/screenshots/trending.png" width="200"> | <img src="docs/screenshots/coin-hot-buttons.png" width="200"> | <img src="docs/screenshots/swap.png" width="200"> | <img src="docs/screenshots/signed.png" width="200"> |
+| Trending                                              | Coin + hot buttons                                            | Wallet verifies the app (MWA)                            | Wallet signs the swap                               |
+| ----------------------------------------------------- | ------------------------------------------------------------- | -------------------------------------------------------- | --------------------------------------------------- |
+| <img src="docs/screenshots/trending.png" width="200"> | <img src="docs/screenshots/coin-hot-buttons.png" width="200"> | <img src="docs/screenshots/wallet-verified.png" width="200"> | <img src="docs/screenshots/signed.png" width="200"> |
+
+## Tested on mainnet
+
+| Test (2026-12-11, v1.0.6 / v1.0.7 on the Android emulator) | Wallet | Result |
+| --- | --- | --- |
+| Test sign, the judges' flow (unfunded wallet) | Fake Wallet | Wallet showed "Verification successful", signed the real Jupiter swap, and the app's mainnet simulation verified the signature. Nothing was sent. |
+| Real swap: 0.01 SOL → 0.567 USDC | Phantom | Confirmed: [`3sziVv…uwcxc9`](https://solscan.io/tx/3sziVvEmMwT6qDCyRcb8B7iEvTxeC771DmwgjFq4wWZosuADtn6GZru6bEbNEo3cEFRMC6ccTK3WaCpBJKuwcxc9) |
+| Real swap: SOL → 73.69 PONKE | Solflare | Confirmed: [`5JemmT…T38HXCZ`](https://solscan.io/tx/5JemmTJoNdWSfZYZWvCDLsHw1AJQ3F7dhzJvzgpyHruWVdmMG5JR3QWBTrRqXguFrR9we4HiU65j5pNMJT38HXCZ) |
+
+To try it as a judge: install the APK and **Fake Wallet** (`fakewallet-v1-debug.apk` from the [MWA releases](https://github.com/solana-mobile/mobile-wallet-adapter/releases)),
+open any coin, tap **Buy**, **Connect wallet**, then **Test sign this swap**. Because `solseeker.bc25defender.io` is
+a new domain, Solflare may show an "unverified site" notice before it lets you continue.
 
 ## Features
 
