@@ -29,7 +29,10 @@ export function SettingsFeatureEntry() {
             </Card>
           </Pressable>
         </Link>
-        <ShellUiThemeSwitcher />
+        <View className="gap-2">
+          <Text className="px-1 text-sm font-semibold uppercase tracking-wide text-muted">Appearance</Text>
+          <ShellUiThemeSwitcher />
+        </View>
       </View>
       <Text className="w-full py-3 text-center text-muted">{`${appName} v${appVersion}`}</Text>
     </ShellUiPage>

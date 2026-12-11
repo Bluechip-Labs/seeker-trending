@@ -1,5 +1,6 @@
 import * as SystemUI from 'expo-system-ui'
 import { useEffect } from 'react'
+import { createMMKV } from 'react-native-mmkv'
 import { Uniwind, useUniwind } from 'uniwind'
 
 export type Theme = 'dark' | 'light' | 'system'
@@ -40,8 +41,23 @@ export interface UseThemeResult {
   tintColor: string
 }
 
+const THEME_STORAGE_KEY = 'app:theme'
+const storage = createMMKV({ id: 'seeker-trending-prefs' })
+
+function isTheme(value: unknown): value is Theme {
+  return value === 'dark' || value === 'light' || value === 'system'
+}
+
+// Apply the saved choice as soon as this module loads (before the first render), so the app
+// opens in the theme the user picked last time instead of flashing the system theme.
+const savedTheme = storage.getString(THEME_STORAGE_KEY)
+if (isTheme(savedTheme)) {
+  Uniwind.setTheme(savedTheme)
+}
+
 export function setTheme(theme: Theme) {
   Uniwind.setTheme(theme)
+  storage.set(THEME_STORAGE_KEY, theme)
 }
 
 export function useTheme(): UseThemeResult {

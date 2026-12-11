@@ -10,7 +10,7 @@ in-app **Jupiter swap** that you approve in your own wallet through Mobile Walle
 
 ## Download
 
-📦 **APK:** [download seeker-trending-v1.0.2.apk](https://github.com/Bluechip-Labs/seeker-trending/releases/download/v1.0.2/seeker-trending-v1.0.2.apk) (or see the [latest release](https://github.com/Bluechip-Labs/seeker-trending/releases/latest)).
+📦 **APK:** [download seeker-trending-v1.0.3.apk](https://github.com/Bluechip-Labs/seeker-trending/releases/download/v1.0.3/seeker-trending-v1.0.3.apk) (or see the [latest release](https://github.com/Bluechip-Labs/seeker-trending/releases/latest)).
 
 ## Screenshots
 
