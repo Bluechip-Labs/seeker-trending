@@ -16,7 +16,7 @@ import { API_URL } from '@/features/market/data-access/api'
 // package and signing key. Falls back to the deployed proxy when API_URL is a local dev address.
 const IDENTITY_URI = API_URL.startsWith('https://')
   ? API_URL
-  : 'https://seeker-trending-api.bluechiplabs2026.workers.dev'
+  : 'https://solseeker.bc25defender.io'
 const identity: AppIdentity = { icon: 'icon.png', name: 'SolSeeker', uri: IDENTITY_URI }
 const queryClient = new QueryClient()
 const clusterConfig = createClusterProps()

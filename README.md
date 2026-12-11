@@ -10,7 +10,7 @@ in-app **Jupiter swap** that you approve in your own wallet through Mobile Walle
 
 ## Download
 
-📦 **APK:** [download solseeker-v1.0.5.apk](https://github.com/Bluechip-Labs/seeker-trending/releases/download/v1.0.5/solseeker-v1.0.5.apk) (or see the [latest release](https://github.com/Bluechip-Labs/seeker-trending/releases/latest)).
+📦 **APK:** [download solseeker-v1.0.7.apk](https://github.com/Bluechip-Labs/seeker-trending/releases/download/v1.0.7/solseeker-v1.0.7.apk) (or see the [latest release](https://github.com/Bluechip-Labs/seeker-trending/releases/latest)).
 
 🎬 **Demo video (2:45):**
 
@@ -58,10 +58,15 @@ pools, charts and swaps. CoinGecko is credited on every screen that shows its da
 
 - Scaffolded from the official **`expo-kit-wallet`** template (`npx solana-mobile@latest create`). It uses Expo,
   React Native, `@solana/kit` and `@wallet-ui/react-native-kit`.
-- **Mobile Wallet Adapter.** Connect, sign-in and **sign-and-send of real Jupiter swap transactions**
+- **Mobile Wallet Adapter.** Connect, sign-in and **real Jupiter swaps**
   ([`src/features/swap/data-access/use-swap.ts`](src/features/swap/data-access/use-swap.ts)). The proxy builds the
-  swap transaction; the app decodes it with `@solana/kit` and hands it to the wallet with
-  `signAndSendTransaction`, so keys never leave the wallet.
+  swap transaction; the app decodes it with `@solana/kit` and the wallet signs it over MWA, so keys never leave the
+  wallet. The app then sends it itself (preflight simulation first, re-broadcast until confirmed), so a swap doesn't
+  depend on the wallet's own servers. Wallets that can't sign without sending fall back to `signAndSendTransactions`.
+  Tested on mainnet with Phantom and Solflare.
+- **App identity.** Wallets see the app as **SolSeeker** at `solseeker.bc25defender.io` (the proxy's custom domain),
+  which serves the flame icon and `/.well-known/assetlinks.json` with the release key's fingerprint, so wallets
+  show "Verification successful".
 - **Test-sign mode for judges and unfunded wallets.** If the wallet can't afford the swap (for example Fake
   Wallet on an emulator), **Test sign this swap** still builds the real Jupiter transaction and has the wallet sign it
   over MWA. The app then runs `simulateTransaction` and shows the result. Nothing is broadcast.
@@ -84,7 +89,7 @@ npm run dev                      # http://localhost:8787
 ```
 
 Deploy with `npx wrangler secret put COINGECKO_API_KEY` and then `npm run deploy`. The proxy also forwards mainnet
-JSON-RPC (`/api/rpc`, allowlisted methods) to `SOLANA_RPC_URL`, which defaults to keyless PublicNode, because
+JSON-RPC (`/api/rpc`, allowlisted read methods plus `sendTransaction` for wallet-signed swaps) to `SOLANA_RPC_URL`, which defaults to keyless PublicNode, because
 `api.mainnet-beta` blocks Cloudflare.
 
 ### 2. App

@@ -1,6 +1,6 @@
 // All market, swap and mainnet RPC traffic goes through our proxy (server/), so no API key ships in the APK.
 export const API_URL = (
-  process.env.EXPO_PUBLIC_API_URL ?? 'https://seeker-trending-api.bluechiplabs2026.workers.dev'
+  process.env.EXPO_PUBLIC_API_URL ?? 'https://solseeker.bc25defender.io'
 ).replace(/\/$/, '')
 
 type Params = Record<string, string | number | boolean | undefined>

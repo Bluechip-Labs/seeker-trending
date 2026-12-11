@@ -1,6 +1,10 @@
 name = "seeker-trending-api"
 main = "src/index.ts"
 compatibility_date = "2026-11-01"
+# Custom domain on bc25defender.io: wallets see this address as the app's identity
+# (free workers.dev addresses get flagged by wallet scam checkers). workers.dev stays on for older installs.
+workers_dev = true
+routes = [{ pattern = "solseeker.bc25defender.io", custom_domain = true }]
 
 # Static files (app icon shown by wallets during Mobile Wallet Adapter authorization).
 [assets]

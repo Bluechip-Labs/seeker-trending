@@ -92,13 +92,17 @@ export function useWalletBalance(mint: string) {
   })
 }
 
-async function waitForConfirmation(
-  rpc: ReturnType<typeof useAppCluster>['client']['rpc'],
-  signature: string,
-  timeoutMs = 45_000,
-) {
+type Rpc = ReturnType<typeof useAppCluster>['client']['rpc']
+
+async function waitForConfirmation(rpc: Rpc, signature: string, resend?: () => Promise<unknown>, timeoutMs = 60_000) {
   const started = Date.now()
+  let lastSend = Date.now()
   while (Date.now() - started < timeoutMs) {
+    // Re-broadcast every few seconds until it lands; the same signed transaction can't execute twice.
+    if (resend && Date.now() - lastSend > 3_000) {
+      lastSend = Date.now()
+      await resend().catch(() => undefined)
+    }
     let value
     try {
       ;({ value } = await rpc.getSignatureStatuses([signature as Signature]).send())
@@ -117,25 +121,49 @@ async function waitForConfirmation(
   return false
 }
 
+/** The wallet doesn't offer sign-only (MWA `sign_transactions` is optional for wallets). */
+function isNotSupported(error: unknown) {
+  const msg = error instanceof Error ? error.message : String(error)
+  return /-32601|not supported|unsupported|method not found/i.test(msg)
+}
+
 /**
- * Builds the Jupiter swap transaction server-side, then hands it to the user's wallet over
- * Mobile Wallet Adapter to sign and send. The private key never leaves the wallet.
+ * Builds the Jupiter swap transaction server-side and asks the user's wallet to sign it over
+ * Mobile Wallet Adapter; the app then sends it through its own RPC and re-broadcasts until it lands.
+ * Sending from the app means the swap doesn't depend on the wallet's own servers.
+ * Wallets that can't sign without sending fall back to sign-and-send. The key never leaves the wallet.
  */
 export function useExecuteSwap() {
-  const { account, connect, signAndSendTransaction } = useMobileWallet()
+  const { account, connect, signAndSendTransaction, signTransaction } = useMobileWallet()
   const { client } = useAppCluster()
 
   return useMutation({
     mutationFn: async (quote: JupQuote) => {
       const owner = account ?? (await connect())
       const transaction = await withNetworkRetry(() => buildSwapTransaction(quote, owner.address))
-      const slot = await withNetworkRetry(() => client.rpc.getSlot({ commitment: 'confirmed' }).send())
-      const result = (await signAndSendTransaction(transaction, slot)) as unknown as SignatureBytes | SignatureBytes[]
-      const bytes = Array.isArray(result) ? result[0] : result
-      const signature = getBase58Decoder().decode(bytes)
 
-      const confirmed = await waitForConfirmation(client.rpc, signature)
-      return { confirmed, signature }
+      let signedResult
+      try {
+        signedResult = await signTransaction(transaction)
+      } catch (error) {
+        if (!isNotSupported(error)) throw error
+        const slot = await withNetworkRetry(() => client.rpc.getSlot({ commitment: 'confirmed' }).send())
+        const result = (await signAndSendTransaction(transaction, slot)) as unknown as SignatureBytes | SignatureBytes[]
+        const signature = getBase58Decoder().decode(Array.isArray(result) ? result[0] : result)
+        return { confirmed: await waitForConfirmation(client.rpc, signature), signature }
+      }
+
+      const codec = getTransactionCodec()
+      const signed = codec.decode(codec.encode(signedResult))
+      const signature = String(getSignatureFromTransaction(signed as Parameters<typeof getSignatureFromTransaction>[0]))
+      const wire = getBase64EncodedWireTransaction(signed)
+      // First send runs preflight, so a swap that would fail is reported before anything lands.
+      await withNetworkRetry(() =>
+        client.rpc.sendTransaction(wire, { encoding: 'base64', maxRetries: 0n, preflightCommitment: 'confirmed' }).send(),
+      )
+      const resend = () =>
+        client.rpc.sendTransaction(wire, { encoding: 'base64', maxRetries: 0n, skipPreflight: true }).send()
+      return { confirmed: await waitForConfirmation(client.rpc, signature, resend), signature }
     },
   })
 }

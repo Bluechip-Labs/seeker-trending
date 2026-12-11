@@ -40,6 +40,8 @@ const RPC_METHODS = new Set([
   'getTokenAccountBalance',
   'getTokenAccountsByOwner',
   'isBlockhashValid',
+  // The app sends swaps the user's wallet has signed (it can't create or sign transactions itself).
+  'sendTransaction',
   'simulateTransaction',
 ])
 

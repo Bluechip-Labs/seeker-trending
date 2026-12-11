@@ -13,7 +13,7 @@ import { MarketUiCoinAvatar } from '@/features/market/ui/market-ui-coin-avatar'
 import { formatAmount, fromBaseUnits, toBaseUnits } from '@/features/market/util/format'
 import { useTheme } from '@/features/shell/data-access/use-theme'
 import { ellipsify } from '@/features/wallet/util/ellipsify'
-import { formatError } from '@/features/wallet/util/format-error'
+import { formatError, formatWalletError } from '@/features/wallet/util/format-error'
 
 import {
   SLIPPAGE_BPS,
@@ -101,6 +101,7 @@ export function SwapFeature(props: {
   async function onSwap() {
     if (!quote.data) return
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy)
+    testSign.reset()
     try {
       await swap.mutateAsync(quote.data)
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
@@ -268,6 +269,7 @@ export function SwapFeature(props: {
           onPress={async () => {
             if (!quote.data) return
             void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
+            swap.reset()
             try {
               await testSign.mutateAsync(quote.data)
               void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
@@ -295,7 +297,7 @@ export function SwapFeature(props: {
         </View>
       ) : null}
       {testSign.error ? (
-        <Text className="text-center text-sm text-rose-500">Test sign failed: {formatError(testSign.error)}</Text>
+        <Text className="text-center text-sm text-rose-500">Test sign failed: {formatWalletError(testSign.error)}</Text>
       ) : null}
 
       {account ? (
@@ -319,7 +321,7 @@ export function SwapFeature(props: {
       {swap.error ? (
         <View className="rounded-2xl bg-rose-500/15 p-4">
           <Text className="font-bold text-rose-500">Swap not completed</Text>
-          <Text className="text-sm text-rose-500">{formatError(swap.error)}</Text>
+          <Text className="text-sm text-rose-500">{formatWalletError(swap.error)}</Text>
         </View>
       ) : null}
 
