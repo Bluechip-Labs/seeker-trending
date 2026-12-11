@@ -2,7 +2,7 @@
   "expo": {
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#12092A",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -12,7 +12,7 @@
       ],
       "package": "com.anonymous.seeker_trending",
       "predictiveBackGestureEnabled": false,
-      "versionCode": 4
+      "versionCode": 5
     },
     "experiments": {
       "reactCompiler": true,
@@ -22,7 +22,7 @@
     "ios": {
       "icon": "./assets/expo.icon"
     },
-    "name": "Seeker Trending",
+    "name": "SolSeeker",
     "orientation": "portrait",
     "plugins": [
       [
@@ -38,9 +38,9 @@
         {
           "android": {
             "image": "./assets/images/splash-icon.png",
-            "imageWidth": 76
+            "imageWidth": 96
           },
-          "backgroundColor": "#208AEF"
+          "backgroundColor": "#12092A"
         }
       ],
       "expo-status-bar",
@@ -54,6 +54,6 @@
       "favicon": "./assets/images/favicon.png",
       "output": "static"
     },
-    "version": "1.0.3"
+    "version": "1.0.4"
   }
 }

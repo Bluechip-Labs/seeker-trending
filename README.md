@@ -1,8 +1,8 @@
-# Seeker Trending
+# SolSeeker
 
 **What's hot on Solana right now, and one tap to trade it anywhere.**
 
-Seeker Trending is a native Android app for the Solana Seeker. It shows the hottest Solana tokens from CoinGecko's
+SolSeeker is a native Android app for the Solana Seeker. It shows the hottest Solana tokens from CoinGecko's
 on-chain trending data. Every coin page gives you a **hot button for each exchange the coin trades on**, plus an
 in-app **Jupiter swap** that you approve in your own wallet through Mobile Wallet Adapter.
 
@@ -10,7 +10,7 @@ in-app **Jupiter swap** that you approve in your own wallet through Mobile Walle
 
 ## Download
 
-📦 **APK:** [download seeker-trending-v1.0.3.apk](https://github.com/Bluechip-Labs/seeker-trending/releases/download/v1.0.3/seeker-trending-v1.0.3.apk) (or see the [latest release](https://github.com/Bluechip-Labs/seeker-trending/releases/latest)).
+📦 **APK:** [download solseeker-v1.0.4.apk](https://github.com/Bluechip-Labs/seeker-trending/releases/download/v1.0.4/solseeker-v1.0.4.apk) (or see the [latest release](https://github.com/Bluechip-Labs/seeker-trending/releases/latest)).
 
 ## Screenshots
 

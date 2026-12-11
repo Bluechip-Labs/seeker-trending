@@ -1,8 +1,9 @@
 import * as Haptics from 'expo-haptics'
 import { useRouter } from 'expo-router'
-import { useState } from 'react'
+import { type ReactNode, useState } from 'react'
 import { ActivityIndicator, FlatList, RefreshControl, Text, View } from 'react-native'
 
+import { SolanaMark } from '@/features/core/ui/brand'
 import { Pressable } from '@/features/core/ui/press-feedback'
 
 import { formatError } from '@/features/wallet/util/format-error'
@@ -21,7 +22,7 @@ function Segment<T extends string>({
   value,
 }: {
   onChange: (v: T) => void
-  options: { label: string; value: T }[]
+  options: { icon?: ReactNode; label: string; value: T }[]
   value: T
 }) {
   return (
@@ -32,13 +33,14 @@ function Segment<T extends string>({
           <Pressable
             accessibilityRole="tab"
             accessibilityState={{ selected: active }}
-            className={`flex-1 items-center rounded-lg py-2 ${active ? 'bg-white dark:bg-neutral-700' : ''}`}
+            className={`flex-1 flex-row items-center justify-center gap-1.5 rounded-lg py-2 ${active ? 'bg-white dark:bg-neutral-700' : ''}`}
             key={o.value}
             onPress={() => {
               if (!active) void Haptics.selectionAsync()
               onChange(o.value)
             }}
           >
+            {o.icon}
             <Text
               className={`text-sm font-semibold ${active ? 'text-neutral-900 dark:text-white' : 'text-neutral-500'}`}
             >
@@ -86,7 +88,7 @@ export function MarketFeatureHot() {
               Could not load market data
             </Text>
             <Text className="text-center text-sm text-neutral-500">{formatError(query.error)}</Text>
-            <Pressable className="rounded-xl bg-[#208AEF] px-4 py-2" onPress={() => void query.refetch()}>
+            <Pressable className="rounded-xl bg-[#9945FF] px-4 py-2" onPress={() => void query.refetch()}>
               <Text className="font-semibold text-white">Retry</Text>
             </Pressable>
           </View>
@@ -101,7 +103,7 @@ export function MarketFeatureHot() {
             onChange={setMode}
             options={[
               { label: '🔥 Trending on Solana', value: 'trending' },
-              { label: 'Top Solana coins', value: 'top' },
+              { icon: <SolanaMark size={15} />, label: 'Top Solana coins', value: 'top' },
             ]}
             value={mode}
           />
@@ -110,7 +112,7 @@ export function MarketFeatureHot() {
               <Text className="text-xs text-neutral-500">Hot over</Text>
               {WINDOWS.map((w) => (
                 <Pressable
-                  className={`rounded-full px-3 py-1 ${w === timeframe ? 'bg-[#208AEF]' : 'bg-neutral-100 dark:bg-neutral-900'}`}
+                  className={`rounded-full px-3 py-1 ${w === timeframe ? 'bg-[#9945FF]' : 'bg-neutral-100 dark:bg-neutral-900'}`}
                   key={w}
                   onPress={() => {
                     void Haptics.selectionAsync()

@@ -2,6 +2,7 @@ import '../global.css'
 
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { Tabs } from 'expo-router/js-tabs'
+import { Text } from 'react-native'
 import { AppProviders } from '@/features/core/data-access/app-providers'
 import { useTheme } from '@/features/shell/data-access/use-theme'
 
@@ -33,8 +34,8 @@ function AppTabs() {
       <Tabs.Screen
         name="(hot)"
         options={{
-          tabBarIcon: ({ color, focused, size }) => (
-            <Ionicons color={color as string} name={focused ? 'flame' : 'flame-outline'} size={size} />
+          tabBarIcon: ({ focused, size }) => (
+            <Text style={{ fontSize: size - 2, lineHeight: size + 2, opacity: focused ? 1 : 0.45 }}>🔥</Text>
           ),
           title: 'Hot',
         }}

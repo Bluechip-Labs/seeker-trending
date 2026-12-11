@@ -84,7 +84,7 @@ function ExchangeButton({
       </Text>
       <View className="flex-row items-center justify-between">
         <Text className="text-xs text-neutral-500">Vol {formatUsdCompact(ticker.converted_volume.usd)}</Text>
-        <Text className="text-xs font-bold text-[#208AEF]">Trade ›</Text>
+        <Text className="text-xs font-bold text-[#2F80ED] dark:text-[#5AA2FF]">Trade ›</Text>
       </View>
     </Pressable>
   )
@@ -129,7 +129,7 @@ export function MarketUiExchangeButtons({
       </View>
       {tickers.length > INITIAL ? (
         <Pressable className="items-center py-2" onPress={() => setShowAll((v) => !v)}>
-          <Text className="text-sm font-semibold text-[#208AEF]">
+          <Text className="text-sm font-semibold text-[#9945FF] dark:text-[#B27BFF]">
             {showAll ? 'Show fewer' : `Show all ${tickers.length} exchanges`}
           </Text>
         </Pressable>

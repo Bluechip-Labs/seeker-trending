@@ -1,4 +1,4 @@
-# Seeker Trending: demo video script (target 2:50, hard limit 3:00)
+# SolSeeker: demo video script (target 2:50, hard limit 3:00)
 
 Recorded on the Android emulator running the **v1.0.1 release APK**, with **Fake Wallet** as the
 Mobile Wallet Adapter wallet. Read the **VO** lines aloud, or add them as captions. **DO** is what to tap.
@@ -12,7 +12,7 @@ Mobile Wallet Adapter wallet. Read the **VO** lines aloud, or add them as captio
    ```powershell
    & "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" shell pm clear com.anonymous.seeker_trending
    ```
-3. Open Seeker Trending once, wait for the list to load, then close it. This warms the proxy cache.
+3. Open SolSeeker once, wait for the list to load, then close it. This warms the proxy cache.
 4. Make sure **Fake Wallet** is still installed (it is, unless the emulator was wiped).
 5. Turn off notifications on your PC, and set the emulator window to a comfortable size.
 6. Start recording. Either:
@@ -35,7 +35,7 @@ whichever coin looks good on the day. A coin with several exchange listings show
 
 ### 1. Hook (0:00 to 0:12)
 **DO:** App already open on the **🔥 Trending on Solana** list. Slowly scroll a little.
-**VO:** "This is Seeker Trending: the hottest coins on Solana right now, with one-tap buttons to trade
+**VO:** "This is SolSeeker: the hottest coins on Solana right now, with one-tap buttons to trade
 them on any exchange, or swap right here with your Seeker wallet."
 
 ### 2. Trending list (0:12 to 0:40)
@@ -92,7 +92,7 @@ APK is on the releases page."
 
 ### 7. Close (2:48 to 2:58)
 **DO:** Back to the emulator on the trending list.
-**VO:** "Seeker Trending: find what's hot on Solana, then trade it in one tap. Thanks for watching."
+**VO:** "SolSeeker: find what's hot on Solana, then trade it in one tap. Thanks for watching."
 
 ---
 

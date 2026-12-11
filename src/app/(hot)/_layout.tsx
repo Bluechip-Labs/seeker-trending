@@ -1,6 +1,7 @@
 import { Stack } from 'expo-router/stack'
 
 import { ClusterUiSelect } from '@/features/cluster/ui/cluster-ui-select'
+import { BrandFlame } from '@/features/core/ui/brand'
 import { useTheme } from '@/features/shell/data-access/use-theme'
 import { ShellUiHeaderTitle } from '@/features/shell/ui/shell-ui-page-header'
 
@@ -20,9 +21,9 @@ export default function HotLayout() {
           headerTitle: () => (
             <ShellUiHeaderTitle
               foregroundColor={foregroundColor}
-              icon="flame-outline"
+              icon={<BrandFlame size={24} />}
               tintColor={tintColor}
-              title="Seeker Trending"
+              title="SolSeeker"
             />
           ),
           title: 'Hot',

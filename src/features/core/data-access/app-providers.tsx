@@ -17,7 +17,7 @@ import { API_URL } from '@/features/market/data-access/api'
 const IDENTITY_URI = API_URL.startsWith('https://')
   ? API_URL
   : 'https://seeker-trending-api.bluechiplabs2026.workers.dev'
-const identity: AppIdentity = { icon: 'icon.png', name: 'Seeker Trending', uri: IDENTITY_URI }
+const identity: AppIdentity = { icon: 'icon.png', name: 'SolSeeker', uri: IDENTITY_URI }
 const queryClient = new QueryClient()
 const clusterConfig = createClusterProps()
 

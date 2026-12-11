@@ -77,7 +77,7 @@ export function MarketFeatureCoin({ id, mint, symbol }: { id?: string; mint?: st
       ? `https://www.coingecko.com/en/coins/${detail.cgId}`
       : `https://www.geckoterminal.com/solana/tokens/${detail.mint}`
     await Share.share({
-      message: `🔥 ${detail.name} ($${detail.symbol}) is ${formatPrice(detail.priceUsd)} (${formatPct(detail.change24h)} 24h) — spotted on Seeker Trending\n${link}`,
+      message: `🔥 ${detail.name} ($${detail.symbol}) is ${formatPrice(detail.priceUsd)} (${formatPct(detail.change24h)} 24h) — spotted on SolSeeker\n${link}`,
     })
   }
 
@@ -110,7 +110,7 @@ export function MarketFeatureCoin({ id, mint, symbol }: { id?: string; mint?: st
           </Text>
         </View>
         <Pressable accessibilityLabel="Share coin" className="p-2" hitSlop={8} onPress={() => void share()}>
-          <Ionicons color="#208AEF" name="share-social-outline" size={22} />
+          <Ionicons color="#9945FF" name="share-social-outline" size={22} />
         </Pressable>
       </View>
 
@@ -134,7 +134,7 @@ export function MarketFeatureCoin({ id, mint, symbol }: { id?: string; mint?: st
         <View className="flex-row justify-center gap-2">
           {RANGES.map((r) => (
             <Pressable
-              className={`rounded-full px-4 py-1.5 ${r === range ? 'bg-[#208AEF]' : 'bg-neutral-100 dark:bg-neutral-900'}`}
+              className={`rounded-full px-4 py-1.5 ${r === range ? 'bg-[#9945FF]' : 'bg-neutral-100 dark:bg-neutral-900'}`}
               key={r}
               onPress={() => {
                 void Haptics.selectionAsync()

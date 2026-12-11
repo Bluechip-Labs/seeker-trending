@@ -1,5 +1,5 @@
 /**
- * Seeker Trending API proxy (Cloudflare Worker).
+ * SolSeeker API proxy (Cloudflare Worker).
  *
  * Keeps the CoinGecko API key out of the APK. The app only talks to this worker:
  *   GET  /api/cg/<coingecko path>   -> CoinGecko REST (allowlisted read-only paths, cached)

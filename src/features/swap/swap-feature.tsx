@@ -198,7 +198,7 @@ export function SwapFeature(props: {
 
       <Pressable
         accessibilityLabel="Flip buy and sell"
-        className="-my-6 z-10 self-center rounded-full border-4 border-white bg-[#208AEF] p-2 dark:border-black"
+        className="-my-6 z-10 self-center rounded-full border-4 border-white bg-[#9945FF] p-2 dark:border-black"
         onPress={flip}
       >
         <Ionicons color="white" name="swap-vertical" size={20} />
@@ -263,7 +263,7 @@ export function SwapFeature(props: {
       {showTestSign ? (
         <Pressable
           accessibilityRole="button"
-          className="items-center rounded-2xl border-2 border-[#208AEF] py-3"
+          className="items-center rounded-2xl border-2 border-[#9945FF] py-3"
           disabled={testSign.isPending}
           onPress={async () => {
             if (!quote.data) return
@@ -276,7 +276,7 @@ export function SwapFeature(props: {
             }
           }}
         >
-          <Text className="text-base font-bold text-[#208AEF]">
+          <Text className="text-base font-bold text-[#9945FF] dark:text-[#B27BFF]">
             {testSign.isPending ? 'Approve in your wallet…' : 'Test sign this swap'}
           </Text>
           <Text className="text-xs text-neutral-500">Wallet signs, app simulates on-chain, nothing is sent</Text>
@@ -284,8 +284,8 @@ export function SwapFeature(props: {
       ) : null}
 
       {testSign.data ? (
-        <View className="gap-1 rounded-2xl bg-[#208AEF]/10 p-4">
-          <Text className="font-bold text-[#208AEF]">Signed by your wallet ✍️</Text>
+        <View className="gap-1 rounded-2xl bg-[#9945FF]/10 p-4">
+          <Text className="font-bold text-[#9945FF] dark:text-[#B27BFF]">Signed by your wallet ✍️</Text>
           <Text className="text-xs text-neutral-600 dark:text-neutral-300">
             Signature {ellipsify(testSign.data.signature, 8)}
           </Text>
@@ -310,7 +310,7 @@ export function SwapFeature(props: {
             {swap.data.confirmed ? 'Swap confirmed ✅' : 'Swap sent — waiting for confirmation'}
           </Text>
           <Pressable onPress={() => void Linking.openURL(`https://solscan.io/tx/${swap.data.signature}`)}>
-            <Text className="text-sm text-[#208AEF] underline">
+            <Text className="text-sm text-[#2F80ED] dark:text-[#5AA2FF] underline">
               View on Solscan: {ellipsify(swap.data.signature, 8)}
             </Text>
           </Pressable>

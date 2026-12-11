@@ -33,13 +33,17 @@ export function ShellUiHeaderTitle({
   title,
 }: {
   foregroundColor: string
-  icon: ComponentProps<typeof Ionicons>['name']
+  icon: ComponentProps<typeof Ionicons>['name'] | ReactNode
   tintColor: string
   title: string
 }) {
   return (
     <View style={{ alignItems: 'center', flexDirection: 'row', gap: 8 }}>
-      <Ionicons color={tintColor} name={icon} size={22} />
+      {typeof icon === 'string' ? (
+        <Ionicons color={tintColor} name={icon as ComponentProps<typeof Ionicons>['name']} size={22} />
+      ) : (
+        icon
+      )}
       <Text style={{ color: foregroundColor, fontSize: 20, fontWeight: '600' }}>{title}</Text>
     </View>
   )
