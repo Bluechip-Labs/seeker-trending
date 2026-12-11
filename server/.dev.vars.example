@@ -1,0 +1,5 @@
+# Copy to .dev.vars for `npm run dev` (wrangler). Never commit .dev.vars.
+COINGECKO_API_KEY=your-coingecko-api-key
+COINGECKO_PLAN=pro
+# JUPITER_API_KEY=
+# SOLANA_RPC_URL=https://mainnet.helius-rpc.com/?api-key=...

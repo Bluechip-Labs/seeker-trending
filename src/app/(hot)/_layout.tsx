@@ -1,9 +1,10 @@
 import { Stack } from 'expo-router/stack'
 
+import { ClusterUiSelect } from '@/features/cluster/ui/cluster-ui-select'
 import { useTheme } from '@/features/shell/data-access/use-theme'
 import { ShellUiHeaderTitle } from '@/features/shell/ui/shell-ui-page-header'
 
-export default function ToolsLayout() {
+export default function HotLayout() {
   const { foregroundColor, navigationHeaderOptions, tintColor } = useTheme()
 
   return (
@@ -19,28 +20,20 @@ export default function ToolsLayout() {
           headerTitle: () => (
             <ShellUiHeaderTitle
               foregroundColor={foregroundColor}
-              icon="construct-outline"
+              icon="flame-outline"
               tintColor={tintColor}
-              title="Tools"
+              title="Seeker Trending"
             />
           ),
-          title: 'Tools',
+          title: 'Hot',
         }}
       />
-      <Stack.Screen name="network" options={{ title: 'Network tools' }} />
-      <Stack.Screen name="transaction" options={{ title: 'Transaction tools' }} />
+      <Stack.Screen name="coin" options={{ title: 'Coin' }} />
       <Stack.Screen
-        name="wallet-actions"
+        name="swap"
         options={{
-          headerTitle: () => (
-            <ShellUiHeaderTitle
-              foregroundColor={foregroundColor}
-              icon="wallet-outline"
-              tintColor={tintColor}
-              title="Wallet actions"
-            />
-          ),
-          title: 'Wallet actions',
+          headerRight: () => <ClusterUiSelect contentWidth={280} triggerClassName="min-w-32 rounded-xl px-3 py-2" />,
+          title: 'Swap',
         }}
       />
     </Stack>

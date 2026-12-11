@@ -1,63 +1,130 @@
-# seeker-trending
+# Seeker Trending
 
-This is an [Expo](https://expo.dev) development-client app template for Solana Mobile wallets. It uses
-[@solana/kit](https://www.solanakit.com/) and [@wallet-ui/react-native-kit](https://wallet-ui.dev/) to connect to a
-mobile wallet, read account state, and run example wallet actions.
+**What's hot on Solana right now, and one tap to trade it anywhere.**
 
-## Technologies
+Seeker Trending is a native Android app for the Solana Seeker. It shows the hottest Solana tokens from CoinGecko's
+on-chain trending data. Every coin page gives you a **hot button for each exchange the coin trades on**, plus an
+in-app **Jupiter swap** that you approve in your own wallet through Mobile Wallet Adapter.
 
-- [@solana/kit](https://www.solanakit.com/)
-- [@wallet-ui/react-native-kit](https://wallet-ui.dev/)
-- [Expo](https://expo.dev)
-- [HeroUI Native](https://heroui.com/docs/native)
-- [Uniwind](https://uniwind.dev/) (Tailwind CSS for React Native)
+> Built for the Long Tail hackathon: _Seeker Mobile Apps with CoinGecko Data_ track.
 
-## Included wallet flows
+## Download
 
-- Connect and disconnect a mobile wallet.
-- Read the connected account balance and recent activity for the selected cluster.
-- Show the connected wallet's primary `.skr` domain and a "Seeker verified" badge when it holds a Seeker Genesis Token.
-- Sign a message with the connected account.
-- Sign a memo transaction.
-- Sign a Solana Sign-In payload.
-- Sign and submit a memo transaction after checking the connected account can pay the transaction fee.
+📦 **APK:** see the [latest release](../../releases/latest).
 
-## Get started
+## Screenshots
 
-1. Install dependencies.
+| Trending                                              | Coin + hot buttons                                            | Swap                                              | Wallet signs (MWA)                                  |
+| ----------------------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------- | --------------------------------------------------- |
+| <img src="docs/screenshots/trending.png" width="200"> | <img src="docs/screenshots/coin-hot-buttons.png" width="200"> | <img src="docs/screenshots/swap.png" width="200"> | <img src="docs/screenshots/signed.png" width="200"> |
 
-   ```bash
-   npm install
-   ```
+## Features
 
-2. Build and run the Android development client.
+- **🔥 Trending on Solana.** Live trending tokens from CoinGecko on-chain data. You can switch the trending window
+  between 5m, 1h, 6h and 24h. Each row shows price, 24h change, volume, the DEX, and a NEW badge for pools under
+  48h old.
+- **Top Solana coins.** The Solana ecosystem ranked by 24h volume, each with a 7-day sparkline.
+- **Coin page.** Price chart (1H, 24H, 7D), market cap, volume, DEX liquidity, top pool, and a description.
+- **Hot buttons.** One button for every exchange (CEX and DEX) where CoinGecko tracks the coin. Each shows the pair,
+  price, volume and trust score, and tapping it opens that market directly, with haptic feedback.
+- **Buy / Sell with Jupiter.** A live quote (refreshed every 15s) with price impact, minimum received and route.
+  Your wallet signs and sends the swap over Mobile Wallet Adapter, and the app shows a Solscan link once it confirms.
+- **Phone-native touches.** Haptics, pull-to-refresh, the Android share sheet, and a "Seeker verified" badge plus
+  `.skr` domain for Seeker Genesis Token holders.
 
-   ```bash
-   npm run android
-   ```
+## How CoinGecko API is used
 
-This template depends on native modules and `expo-dev-client`, so use a development build instead of Expo Go.
+All CoinGecko calls go through a small proxy in [`server/`](server) (a Cloudflare Worker), so **the API key is never
+in the APK or the repo**. The proxy only allows a fixed list of read-only paths and caches responses for 60s.
 
-You can start developing by editing the files inside the `src` directory. Expo Router routes live in `src/app`, and
-feature code lives in `src/features`.
+| Feature                   | Endpoint                                                                                                         |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Trending on Solana        | `GET /onchain/networks/solana/trending_pools?duration=…&include=base_token,quote_token,dex`                      |
+| Top Solana coins          | `GET /coins/markets?category=solana-ecosystem&order=volume_desc&sparkline=true&price_change_percentage=1h,24h`   |
+| Coin page (on-chain view) | `GET /onchain/networks/solana/tokens/{mint}?include=top_pools`                                                   |
+| Coin page (coin view)     | `GET /coins/{id}` (mint address via `platforms.solana`, decimals, description)                                   |
+| **Hot buttons**           | `GET /coins/{id}/tickers?include_exchange_logo=true&order=volume_desc` (`trade_url`, `trust_score`)              |
+| Price chart               | `GET /onchain/networks/solana/pools/{pool}/ohlcv/{minute\|hour}`, falling back to `GET /coins/{id}/market_chart` |
 
-## Wallet and network notes
+The app links the on-chain and coin views both ways. A trending token's mint resolves to its CoinGecko id (from
+`coingecko_coin_id`) to get exchange tickers. A coin id resolves to its Solana mint (from `platforms.solana`) to get
+pools, charts and swaps. CoinGecko is credited on every screen that shows its data.
 
-- Devnet and Testnet have default RPC URLs. Localhost and Mainnet are disabled until you add an RPC URL in
-  Settings > Cluster.
-- The `.skr` domain and Seeker Genesis Token lookups always read from mainnet through the public
-  `https://api.mainnet-beta.solana.com` RPC, whichever cluster is selected.
-- The app asks the selected mobile wallet to approve connection, message signing, sign-in, transaction signing, and
-  transaction submission requests.
-- The sign-and-send demo creates a Memo Program transaction with the text entered in the app. It checks the wallet
-  balance for the estimated fee before submitting.
+## How Solana Mobile is used
 
-## Learn more
+- Scaffolded from the official **`expo-kit-wallet`** template (`npx solana-mobile@latest create`). It uses Expo,
+  React Native, `@solana/kit` and `@wallet-ui/react-native-kit`.
+- **Mobile Wallet Adapter.** Connect, sign-in and **sign-and-send of real Jupiter swap transactions**
+  ([`src/features/swap/data-access/use-swap.ts`](src/features/swap/data-access/use-swap.ts)). The proxy builds the
+  swap transaction; the app decodes it with `@solana/kit` and hands it to the wallet with
+  `signAndSendTransaction`, so keys never leave the wallet.
+- **Test-sign mode for judges and unfunded wallets.** If the wallet can't afford the swap (for example Fake
+  Wallet on an emulator), **Test sign this swap** still builds the real Jupiter transaction and has the wallet sign it
+  over MWA. The app then runs `simulateTransaction` and shows the result. Nothing is broadcast.
+- Reads wallet SOL and SPL/Token-2022 balances to fill in "Max" amounts and block swaps the wallet can't afford.
+- **Seeker features.** Seeker Genesis Token check ("Seeker verified") and `.skr` domain lookup on the Wallet tab.
+- Defaults to **mainnet** (Jupiter routes are mainnet only). Devnet and testnet can be selected in Settings, and the
+  swap screen offers a one-tap switch back to mainnet.
 
-To learn more about developing your project with Expo, look at the following resources:
+## Setup
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Solana documentation](https://solana.com/docs): Learn how to build on Solana.
-- [Solana Kit documentation](https://www.solanakit.com/): Learn how to use the JavaScript SDK for Solana.
-- [Uniwind documentation](https://uniwind.dev/): Learn how to style your app with Tailwind CSS.
-- [Wallet UI documentation](https://wallet-ui.dev/): Learn how to build wallet-enabled Solana apps on web and mobile.
+Requirements: Node 20+, Android Studio (SDK + emulator), and a CoinGecko API key.
+
+### 1. API proxy
+
+```bash
+cd server
+npm install
+cp .dev.vars.example .dev.vars   # put your COINGECKO_API_KEY in it; COINGECKO_PLAN=pro or demo
+npm run dev                      # http://localhost:8787
+```
+
+Deploy with `npx wrangler secret put COINGECKO_API_KEY` and then `npm run deploy`. The proxy also forwards mainnet
+JSON-RPC (`/api/rpc`, allowlisted methods) to `SOLANA_RPC_URL`, which defaults to keyless PublicNode, because
+`api.mainnet-beta` blocks Cloudflare.
+
+### 2. App
+
+```bash
+npm install
+cp .env.example .env   # EXPO_PUBLIC_API_URL=http://10.0.2.2:8787 for the emulator, or your deployed worker URL
+npm run android        # builds the dev client and installs it on the emulator/device
+```
+
+On Windows, keep the project in a short path with no spaces, outside OneDrive (e.g. `C:\dev\seeker-trending`).
+Enable long paths (`LongPathsEnabled=1`) and set `cmake.dir` to CMake 3.31+ in `android/local.properties`, because
+CMake 3.22's ninja can't handle the long native paths. On Android 16+, the dev build needs the local-network
+permission to reach Metro and the proxy.
+
+To test the wallet flow on an emulator, install **Fake Wallet** (`fakewallet-v1-debug.apk` from the
+[MWA releases](https://github.com/solana-mobile/mobile-wallet-adapter/releases)).
+
+### Release APK
+
+```bash
+npx expo prebuild -p android
+cd android && ./gradlew assembleRelease   # android/app/build/outputs/apk/release/app-release.apk
+```
+
+## Project layout
+
+```
+src/app/(hot)/          Trending list, coin page, swap screen (expo-router)
+src/app/wallet/         Wallet, balance, activity, Seeker badge
+src/features/market/    CoinGecko data hooks + UI (rows, sparkline, hot buttons, attribution)
+src/features/swap/      Jupiter quote/swap + Mobile Wallet Adapter signing
+server/                 Cloudflare Worker proxy (CoinGecko + Jupiter), keeps keys server-side
+```
+
+## Built during the hackathon
+
+The whole app was built from 1 Dec 2026 onward, starting from the official Solana Mobile template.
+
+## Disclaimer
+
+Not financial advice. Trending tokens, especially new ones, are highly volatile and can be scams. Always check what
+you're buying.
+
+## License
+
+Apache 2.0 (from the Solana Mobile template). See [LICENSE](LICENSE).
