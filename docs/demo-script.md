@@ -1,6 +1,6 @@
 # SolSeeker: demo video script (target 2:50, hard limit 3:00)
 
-Recorded on the Android emulator running the **v1.0.1 release APK**, with **Fake Wallet** as the
+Recorded on the Android emulator running the **v1.0.4 release APK**, with **Fake Wallet** as the
 Mobile Wallet Adapter wallet. Read the **VO** lines aloud, or add them as captions. **DO** is what to tap.
 
 ---
@@ -23,7 +23,7 @@ Mobile Wallet Adapter wallet. Read the **VO** lines aloud, or add them as captio
      ```
      When it stops, copy it off the emulator:
      ```powershell
-     & "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" pull /sdcard/demo.mp4 "$HOME\Desktop\seeker-trending-demo.mp4"
+     & "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" pull /sdcard/demo.mp4 "$HOME\Desktop\solseeker-demo.mp4"
      ```
 
 Tip: do one practice run without recording. Coins in the trending list change all the time, so pick
@@ -33,66 +33,69 @@ whichever coin looks good on the day. A coin with several exchange listings show
 
 ## Shot list
 
-### 1. Hook (0:00 to 0:12)
-**DO:** App already open on the **🔥 Trending on Solana** list. Slowly scroll a little.
-**VO:** "This is SolSeeker: the hottest coins on Solana right now, with one-tap buttons to trade
-them on any exchange, or swap right here with your Seeker wallet."
+Timings match the recorded silent cut (2:46). Spoken pace is about 2.5 words a second, so each VO
+line fits its scene.
 
-### 2. Trending list (0:12 to 0:40)
+### 1. Hook (0:00 to 0:08)
+**DO:** App already open on the **🔥 Trending on Solana** list. Slowly scroll a little.
+**VO:** "This is SolSeeker: the hottest coins on Solana right now, with one tap to trade them anywhere."
+
+### 2. Trending list (0:08 to 0:36)
 **DO:**
-- Tap the time chips **5m → 1h → 6h → 24h**, pausing a beat on each.
+- Tap the time chips **5m → 6h → 24h → 1h**, pausing a beat on each.
 - Point out a coin with the orange **NEW** badge.
 - Pull down to refresh.
 - Scroll to the bottom to show **"Price & market data by CoinGecko"**.
 
-**VO:** "Trending pools come live from CoinGecko's on-chain API. Pick the window, 5 minutes up to 24 hours.
-Each row shows price, change, the DEX and how old the pool is, and brand-new pools get a NEW badge.
+**VO:** "Trending pools come live from CoinGecko's on-chain API. Pick the window, from 5 minutes to 24 hours.
+Each row shows price, change, the DEX and the pool's age, and brand-new pools get a NEW badge.
 All the data is from CoinGecko, credited on every screen."
 
-### 3. Coin page and hot buttons (0:40 to 1:15)
+### 3. Coin page and hot buttons (0:36 to 1:13)
 **DO:**
 - Scroll back up and tap a coin with exchange listings.
 - Tap the chart ranges **1H → 24H → 7D**.
 - Scroll past the stats to **🔥 Trade on exchanges**.
-- Tap one hot button. The exchange's trading page opens in the browser. Hold 2 seconds, then press back.
+- Tap one hot button. The exchange's trading page opens in the browser. Hold a few seconds, then press back.
 
-**VO:** "Every coin gets a chart from CoinGecko's on-chain OHLCV data, plus market cap, volume and
-liquidity. And here are the hot buttons: every exchange that lists this coin, centralized or DEX,
-ranked by volume. One tap takes you straight to that exchange's trading page for this pair."
+**VO:** "Every coin gets a CoinGecko chart, plus market cap, volume and liquidity. And here are the hot
+buttons: every exchange that lists this coin, centralized or DEX, ranked by volume. One tap opens that
+exchange's trading page for this exact pair."
 
-### 4. Top Solana coins (1:15 to 1:28)
+### 4. Top Solana coins (1:13 to 1:27)
 **DO:** Go back to the list, tap **Top Solana coins**, then scroll a little.
-**VO:** "There's also a Top Solana coins view, with 7-day sparklines from CoinGecko's markets data."
+**VO:** "There's also a Top Solana coins view, ranked by volume, with 7-day sparklines from CoinGecko."
 
-### 5. Swap with Mobile Wallet Adapter (1:28 to 2:25)
+### 5. Light and dark mode (1:27 to 1:50)
+**DO:** Tap **Settings** → **Appearance** → **Dark**. Tap **Hot** and scroll the list in dark mode. Go back to
+**Settings** → **Light**, then tap **Hot**.
+**VO:** "SolSeeker follows your phone's theme, or you can pick light or dark under Appearance.
+The choice is saved, so it opens the way you left it."
+
+### 6. Swap with Mobile Wallet Adapter (1:50 to 2:20)
 **DO:**
-1. Open a coin and tap **Buy**.
-2. Tap the **0.1 SOL** preset. Let the quote load, and point at **Route** and **Minimum received**.
-3. Tap **Connect wallet**. Fake Wallet opens; tap **Authorize**.
-4. Back in the app, the button reads **Add SOL to swap** (the test wallet is empty).
-5. Tap **Test sign this swap**. Fake Wallet shows the transaction; tap **Sign**.
-6. Hold on the **"Signed by your wallet ✍️"** panel so the signature and simulation result are readable.
+1. Open a coin and tap **Buy**. The **0.1 SOL** quote loads with its **Route** and **Minimum received**.
+2. Tap **Connect wallet**. Fake Wallet opens and shows **Verification successful**; tap **Authorize**.
+3. Back in the app, the button reads **Add SOL to swap** (the test wallet is empty).
+4. Tap **Test sign this swap**. Fake Wallet shows the transaction; tap **Authorize**.
+5. Hold on the **"Signed by your wallet ✍️"** panel so it's readable.
 
-**VO:** "Or swap without leaving the app. Quotes come from Jupiter and refresh every 15 seconds.
-Connecting uses Solana Mobile's Mobile Wallet Adapter, the same flow as the Seeker's built-in wallet.
-This test wallet has no SOL, so instead of a real trade I'll use test-sign mode. The wallet really signs
-the swap transaction, then the app simulates it on Solana mainnet without sending anything. The
-simulation only fails because there's no SOL to pay the fee. With a funded wallet, the same button
-sends the swap and links you to Solscan."
+**VO:** "Or swap right here. Jupiter quotes refresh every 15 seconds, and you connect with Solana Mobile's
+Wallet Adapter, which verifies this app's identity. This test wallet has no SOL, so I'll test-sign: the
+wallet really signs the swap, and the app checks it on mainnet without sending anything. With SOL in the
+wallet, the same button makes the swap."
 
-### 6. Under the hood (2:25 to 2:48)
+### 7. Under the hood (2:20 to 2:41)
 **DO:** Cut to the GitHub repo README in a browser:
-https://github.com/Bluechip-Labs/seeker-trending. Scroll to the **"How CoinGecko API is used"** table,
+https://github.com/Bluechip-Labs/seeker-trending. Scroll through the **"How CoinGecko API is used"** table,
 then to **"How Solana Mobile is used"**.
 
-**VO:** "It's a native Expo app built from the official Solana Mobile template. The CoinGecko key never
-ships in the APK: the app talks to a small Cloudflare Worker that adds the key, allows only the
-endpoints the app needs, and caches responses. The repo lists every CoinGecko endpoint used, and the
-APK is on the releases page."
+**VO:** "It's a native app built from the official Solana Mobile template. The CoinGecko key never ships in
+the APK: a small Cloudflare Worker adds it, allows only the endpoints the app needs, and caches responses."
 
-### 7. Close (2:48 to 2:58)
+### 8. Close (2:41 to 2:46)
 **DO:** Back to the emulator on the trending list.
-**VO:** "SolSeeker: find what's hot on Solana, then trade it in one tap. Thanks for watching."
+**VO:** "SolSeeker: find what's hot on Solana, and trade it in one tap."
 
 ---
 
@@ -102,4 +105,4 @@ APK is on the releases page."
 - Upload it (YouTube unlisted or Loom both work) and put the link in your Superteam Earn submission.
   Optionally add it near the top of the README.
 - Submission links: repo https://github.com/Bluechip-Labs/seeker-trending, APK on the
-  [v1.0.1 release](https://github.com/Bluechip-Labs/seeker-trending/releases/tag/v1.0.1).
+  [v1.0.4 release](https://github.com/Bluechip-Labs/seeker-trending/releases/tag/v1.0.4).
