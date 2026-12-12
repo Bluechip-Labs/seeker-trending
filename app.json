@@ -12,7 +12,7 @@
       ],
       "package": "com.bluechiplabs.solseeker",
       "predictiveBackGestureEnabled": false,
-      "versionCode": 8
+      "versionCode": 9
     },
     "experiments": {
       "reactCompiler": true,
@@ -54,6 +54,6 @@
       "favicon": "./assets/images/favicon.png",
       "output": "static"
     },
-    "version": "1.0.7"
+    "version": "1.0.8"
   }
 }

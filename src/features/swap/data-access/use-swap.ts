@@ -16,12 +16,14 @@ import { useEffect, useState } from 'react'
 import { useAppCluster } from '@/features/cluster/data-access/cluster-provider'
 import { jupGet, jupPost } from '@/features/market/data-access/api'
 import { type JupQuote, type JupSwapResponse, SOL_MINT } from '@/features/market/data-access/types'
+import { isRpcBusy } from '@/features/wallet/util/format-error'
 
 export const SLIPPAGE_BPS = 100 // 1%
 
 /**
  * Right after the wallet app hands control back, Android can briefly block the app's network
  * (DNS fails with UnknownHostException). Retry network calls made at that moment.
+ * Also retries when the public Solana RPC is briefly rate limited (429): the request was refused, not processed.
  */
 async function withNetworkRetry<T>(fn: () => Promise<T>, attempts = 5): Promise<T> {
   let lastError: unknown
@@ -34,7 +36,7 @@ async function withNetworkRetry<T>(fn: () => Promise<T>, attempts = 5): Promise<
         error instanceof Error
           ? `${error.message} ${String((error as { cause?: unknown }).cause ?? '')}`
           : String(error)
-      if (!/fetch failed|network|UnknownHost|resolve host|timed out/i.test(msg)) throw error
+      if (!isRpcBusy(error) && !/fetch failed|network|UnknownHost|resolve host|timed out/i.test(msg)) throw error
       await new Promise((r) => setTimeout(r, 800 * (i + 1)))
     }
   }

@@ -114,7 +114,8 @@ export function useTopSolana() {
         marketCap: c.market_cap ?? undefined,
         name: c.name,
         priceUsd: c.current_price ?? undefined,
-        sparkline: c.sparkline_in_7d?.price?.slice(-48),
+        // 7 days of hourly prices; every 4th point is plenty for a thumbnail.
+        sparkline: c.sparkline_in_7d?.price?.filter((_, i, all) => (all.length - 1 - i) % 4 === 0),
         symbol: c.symbol.toUpperCase(),
         volume24h: c.total_volume ?? undefined,
       }))
@@ -261,11 +262,11 @@ export function useExchangeTickers(cgId?: string) {
 export type ChartRange = '1H' | '24H' | '7D'
 
 /** Price series: onchain OHLCV for the top pool if there is one, else CoinGecko market_chart. */
-export function usePriceSeries(args: { pool?: string; cgId?: string; range: ChartRange }) {
-  const { pool, cgId, range } = args
+export function usePriceSeries(args: { mint?: string; pool?: string; cgId?: string; range: ChartRange }) {
+  const { mint, pool, cgId, range } = args
   return useQuery({
     enabled: !!pool || !!cgId,
-    queryKey: ['series', pool, cgId, range],
+    queryKey: ['series', mint, pool, cgId, range],
     queryFn: async (): Promise<number[]> => {
       if (pool) {
         const [timeframe, aggregate, limit] =
@@ -274,6 +275,8 @@ export function usePriceSeries(args: { pool?: string; cgId?: string; range: Char
           aggregate,
           currency: 'usd',
           limit,
+          // Chart this coin even when it is the quote side of the pool.
+          token: mint ?? 'base',
         })
         // newest first -> oldest first, close price
         return res.data.attributes.ohlcv_list.map((c) => c[4]).reverse()

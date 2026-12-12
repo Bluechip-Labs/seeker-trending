@@ -34,7 +34,7 @@ export function MarketFeatureCoin({ id, mint, symbol }: { id?: string; mint?: st
   const [range, setRange] = useState<ChartRange>('24H')
   const { detail, error, isLoading, refetch } = useCoinDetail({ id, mint })
   const tickers = useExchangeTickers(detail?.cgId)
-  const series = usePriceSeries({ cgId: detail?.cgId, pool: detail?.topPool, range })
+  const series = usePriceSeries({ cgId: detail?.cgId, mint: detail?.mint, pool: detail?.topPool, range })
   const [refreshing, setRefreshing] = useState(false)
 
   useEffect(() => {
